@@ -51,6 +51,40 @@ test('sending is rate limited', function () {
         ->assertTooManyRequests();
 });
 
+test('messages to a property keep the booking reference', function () {
+    $this->postJson(route('stays.support-messages.store'), [
+        'message' => 'Can I leave my bag after check-out?',
+        'email' => 'guest@example.com',
+        'recipient' => 'property',
+        'booking_reference' => 'LD-90214738',
+    ])->assertCreated();
+
+    $message = SupportMessage::query()->sole();
+
+    expect($message->recipient)->toBe('property')
+        ->and($message->booking_reference)->toBe('LD-90214738');
+});
+
+test('messages to a property need a booking', function () {
+    $this->postJson(route('stays.support-messages.store'), [
+        'message' => 'Hello',
+        'email' => 'guest@example.com',
+        'recipient' => 'property',
+    ])->assertUnprocessable()->assertJsonValidationErrors('booking_reference');
+
+    $this->postJson(route('stays.support-messages.store'), [
+        'message' => 'Hello',
+        'email' => 'guest@example.com',
+        'recipient' => 'someone',
+    ])->assertUnprocessable()->assertJsonValidationErrors('recipient');
+});
+
+test('messages go to Customer Service by default', function () {
+    $this->postJson(route('stays.support-messages.store'), ['message' => 'Hi', 'email' => 'a@example.com'])->assertCreated();
+
+    expect(SupportMessage::query()->sole()->recipient)->toBe('customer_service');
+});
+
 test('the support number comes from SUPPORT_PHONE', function () {
     config(['stays.support_phone' => '+44 161 496 0000']);
 

@@ -515,8 +515,8 @@ function WhyUs() {
         },
         {
             icon: CalendarCheck,
-            title: 'Free cancellation',
-            body: 'Find what works with flexible cancellation options on most stays',
+            title: 'Clear prices',
+            body: 'See the total, including taxes and charges, before you book',
         },
     ];
 

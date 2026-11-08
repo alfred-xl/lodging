@@ -45,6 +45,7 @@ class BookingResource extends JsonResource
                 'phone' => $this->property->phone,
                 'check_in_time' => $this->property->check_in_time,
                 'check_out_time' => $this->property->check_out_time,
+                'policies' => $this->property->policies,
                 'images' => $this->property->images->map(fn (PropertyImage $image) => [
                     'url' => Storage::disk('public')->url($image->path),
                     'kind' => $image->kind,

@@ -8,11 +8,14 @@ import {
     Phone,
 } from 'lucide-react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Sheet, SheetFooter } from '../components/sheet';
 import { TextField } from '../components/text-field';
 import { sendSupportMessage } from '../api';
 import { SUPPORT_PHONE } from '../app-config';
 import { Button, TopBar } from '../components/ui';
+import { hotelById } from '../data';
+import { formatWeekday } from '../format';
 import { closeSheet, goBack, navigate, openSheet } from '../router';
 import { useStore } from '../store';
 import { APP_NAME } from '../theme';
@@ -209,7 +212,24 @@ export function ContactCustomerServiceScreen() {
     );
 }
 
-export function MessageCustomerServiceScreen() {
+type MessageScreenProps = {
+    title: string;
+    heading: string;
+    context?: string;
+    fallback: string;
+    to?: { recipient: 'property'; bookingReference: string };
+    sentNote: ReactNode;
+};
+
+// A message form that saves to the server, used for Customer Service and properties.
+function MessageScreen({
+    title,
+    heading,
+    context,
+    fallback,
+    to,
+    sentNote,
+}: MessageScreenProps) {
     const { user } = useStore();
     const [message, setMessage] = useState('');
     const [email, setEmail] = useState('');
@@ -222,11 +242,7 @@ export function MessageCustomerServiceScreen() {
     if (sentTo) {
         return (
             <div className="min-h-full bg-st-surface">
-                <TopBar
-                    title="Message Customer Service"
-                    fallback="/help/contact"
-                    back="chevron"
-                />
+                <TopBar title={title} fallback={fallback} back="chevron" />
                 <main
                     role="status"
                     className="flex flex-col items-center gap-3 px-6 pt-12 text-center"
@@ -238,13 +254,13 @@ export function MessageCustomerServiceScreen() {
                     <h2 className="st-headline3">Message sent</h2>
                     <p className="st-body2">
                         We've saved your message with your email address,{' '}
-                        <strong className="break-all">{sentTo}</strong>. This
-                        prototype has no support team, so no one will reply.
+                        <strong className="break-all">{sentTo}</strong>.{' '}
+                        {sentNote}
                     </p>
                     <Button
                         variant="outline"
                         className="mt-2"
-                        onClick={() => goBack('/help/contact')}
+                        onClick={() => goBack(fallback)}
                     >
                         Done
                     </Button>
@@ -255,11 +271,7 @@ export function MessageCustomerServiceScreen() {
 
     return (
         <div className="min-h-full bg-st-surface">
-            <TopBar
-                title="Message Customer Service"
-                fallback="/help/contact"
-                back="chevron"
-            />
+            <TopBar title={title} fallback={fallback} back="chevron" />
             <form
                 noValidate
                 className="flex flex-col gap-3 px-4 pt-4 pb-6"
@@ -285,6 +297,7 @@ export function MessageCustomerServiceScreen() {
                     const problem = await sendSupportMessage(
                         message.trim(),
                         address,
+                        to,
                     );
                     setBusy(false);
 
@@ -297,7 +310,14 @@ export function MessageCustomerServiceScreen() {
                     setSentTo(address);
                 }}
             >
-                <h2 className="st-headline3">Message Customer Service</h2>
+                <div>
+                    <h2 className="st-headline3">{heading}</h2>
+                    {context && (
+                        <p className="pt-1 st-body2 text-st-text-alt">
+                            {context}
+                        </p>
+                    )}
+                </div>
                 <div className="flex flex-col gap-1">
                     <label htmlFor="support-message" className="st-body2">
                         Your message
@@ -357,6 +377,65 @@ export function MessageCustomerServiceScreen() {
                 </Button>
             </form>
         </div>
+    );
+}
+
+export function MessageCustomerServiceScreen() {
+    return (
+        <MessageScreen
+            title="Message Customer Service"
+            heading="Message Customer Service"
+            fallback="/help/contact"
+            sentNote="This prototype has no support team, so no one will reply."
+        />
+    );
+}
+
+export function MessagePropertyScreen({ bookingId }: { bookingId?: string }) {
+    const { bookings, tripsLoading } = useStore();
+    const booking = bookings.find((item) => item.id === bookingId);
+    const hotel = hotelById(booking?.hotelId);
+
+    if (!booking || !hotel) {
+        return (
+            <div className="min-h-full bg-st-surface">
+                <TopBar title="Message property" fallback="/" back="chevron" />
+                <p role="status" className="p-4 st-body2 text-st-text-alt">
+                    {tripsLoading
+                        ? 'Loading your trip…'
+                        : "We can't find this booking."}
+                </p>
+            </div>
+        );
+    }
+
+    return (
+        <MessageScreen
+            title="Message property"
+            heading={`Message ${hotel.name}`}
+            context={`Booking ${booking.reference} · ${formatWeekday(booking.search.checkIn)} – ${formatWeekday(booking.search.checkOut)}`}
+            fallback={`/stay/${booking.id}`}
+            to={{ recipient: 'property', bookingReference: booking.reference }}
+            sentNote={
+                <>
+                    This prototype doesn't pass messages on to properties, so no
+                    one will reply.
+                    {hotel.phone && (
+                        <>
+                            {' '}
+                            For anything urgent, call{' '}
+                            <a
+                                href={`tel:${hotel.phone.replace(/\s/g, '')}`}
+                                className="text-st-link underline"
+                            >
+                                {hotel.phone}
+                            </a>
+                            .
+                        </>
+                    )}
+                </>
+            }
+        />
     );
 }
 

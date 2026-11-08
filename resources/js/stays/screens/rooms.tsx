@@ -10,7 +10,7 @@ import {
     PriceStack,
     TopBar,
 } from '../components/ui';
-import { hotelById, priceFor, RATES } from '../data';
+import { BOOKABLE_RATES, hotelById, priceFor } from '../data';
 import type { Hotel, Rate, Room } from '../data';
 import { formatLong } from '../format';
 import { navigate } from '../router';
@@ -66,7 +66,8 @@ function RateCard({
                     </BenefitRow>
                 ) : (
                     <p className="st-small1 text-st-text-alt">
-                        Non-refundable. You pay less, but can't cancel for free.
+                        <strong>Non-refundable.</strong> If you cancel or change
+                        your booking, you pay the full price.
                     </p>
                 )}
                 {rate.breakfast && (
@@ -106,7 +107,7 @@ function RateCard({
 }
 
 function RoomCard({ hotel, room }: { hotel: Hotel; room: Room }) {
-    const [rateId, setRateId] = useState(RATES[0].id);
+    const [rateId, setRateId] = useState(BOOKABLE_RATES[0].id);
     const dragScroll = useDragScroll<HTMLUListElement>();
     const [showDetails, setShowDetails] = useState(false);
 
@@ -170,7 +171,7 @@ function RoomCard({ hotel, room }: { hotel: Hotel; room: Room }) {
                 aria-label={`Rates for ${room.name}`}
                 className="-mx-3 mt-1 st-no-scrollbar flex snap-x scroll-px-3 gap-2 overflow-x-auto px-3 pb-1"
             >
-                {RATES.map((rate) => (
+                {BOOKABLE_RATES.map((rate) => (
                     <RateCard
                         key={rate.id}
                         hotel={hotel}

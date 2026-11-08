@@ -35,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $left_at_price
  * @property string|null $distance_km
  * @property list<string>|null $features
+ * @property array<string, string>|null $policies
  * @property string|null $description
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -43,7 +44,7 @@ use Illuminate\Support\Carbon;
     'slug', 'name', 'city', 'country', 'area', 'position', 'listed', 'address', 'phone',
     'check_in_time', 'check_out_time', 'type', 'stars', 'preferred', 'review_score', 'review_count',
     'nightly_price_minor', 'original_price_minor', 'currency', 'deal', 'tax_rate', 'left_at_price',
-    'distance_km', 'features', 'description',
+    'distance_km', 'features', 'policies', 'description',
 ])]
 class Property extends Model
 {
@@ -61,6 +62,7 @@ class Property extends Model
             'listed' => 'boolean',
             'preferred' => 'boolean',
             'features' => 'array',
+            'policies' => 'array',
         ];
     }
 

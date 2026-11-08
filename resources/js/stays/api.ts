@@ -24,11 +24,19 @@ export function serverRequest(
 export async function sendSupportMessage(
     message: string,
     email: string,
+    to: { recipient: 'property'; bookingReference: string } | null = null,
 ): Promise<string | null> {
     try {
         const response = await serverRequest('/stays/support-messages', {
             method: 'POST',
-            body: JSON.stringify({ message, email }),
+            body: JSON.stringify({
+                message,
+                email,
+                ...(to && {
+                    recipient: to.recipient,
+                    booking_reference: to.bookingReference,
+                }),
+            }),
         });
 
         if (response.ok) {

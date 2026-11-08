@@ -37,7 +37,7 @@ import {
     sortHotels,
 } from '../data';
 import type { Hotel } from '../data';
-import { formatDistance, formatLong, formatShort, plural } from '../format';
+import { formatDistance, formatShort, plural } from '../format';
 import { goBack, Link, navigate, openSheet, selectTab } from '../router';
 import { useStore } from '../store';
 
@@ -90,12 +90,6 @@ export function ResultRow({ hotel }: { hotel: Hotel }) {
                 )}
                 <PriceStack price={priceFor(hotel, search)} />
                 <div className="flex flex-col gap-0.5">
-                    {hotel.features.includes('cancel') && (
-                        <BenefitRow>
-                            <strong>Free cancellation</strong> before{' '}
-                            {formatLong(search.checkIn)}
-                        </BenefitRow>
-                    )}
                     {hotel.features.includes('noPrepay') && (
                         <BenefitRow>
                             <strong>No prepayment</strong> needed

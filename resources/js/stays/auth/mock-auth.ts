@@ -164,6 +164,15 @@ type ServerBooking = {
         check_in_time: string;
         check_out_time: string;
         images: Pick<HotelImage, 'url' | 'kind' | 'alt'>[];
+        policies: {
+            children: string;
+            extra_beds: string;
+            groups: string;
+            internet: string;
+            parking: string;
+            pets: string;
+            parties: string;
+        } | null;
     };
 };
 
@@ -251,6 +260,17 @@ function hotelFrom(booking: ServerBooking): Hotel {
         })),
         map: { x: 50, y: 40 },
         phone: property.phone ?? undefined,
+        policies: property.policies
+            ? {
+                  children: property.policies.children,
+                  extraBeds: property.policies.extra_beds,
+                  groups: property.policies.groups,
+                  internet: property.policies.internet,
+                  parking: property.policies.parking,
+                  pets: property.policies.pets,
+                  parties: property.policies.parties,
+              }
+            : undefined,
         checkInTime: property.check_in_time,
         checkOutTime: property.check_out_time,
         about: `${property.name}, ${property.address}.`,

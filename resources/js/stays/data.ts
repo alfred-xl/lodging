@@ -16,6 +16,16 @@ export type Feature =
 
 export type PropertyType = 'Hotel' | 'Apartment' | 'Guest house';
 
+export type PropertyPolicies = {
+    children: string;
+    extraBeds: string;
+    groups: string;
+    internet: string;
+    parking: string;
+    pets: string;
+    parties: string;
+};
+
 export type Rate = {
     id: string;
     name: string;
@@ -60,6 +70,8 @@ export type Hotel = {
     map: { x: number; y: number };
     about: string;
     phone?: string;
+    // From the database for real properties. Others use policiesFor() defaults.
+    policies?: PropertyPolicies;
     unlisted?: boolean;
     checkInTime: string;
     checkOutTime: string;
@@ -143,12 +155,40 @@ export function featureLabel(feature: Feature): string {
     return FEATURE_LABELS[feature];
 }
 
+// A property's own policies, or ones that follow from its facilities.
+export function policiesFor(hotel: Hotel): PropertyPolicies {
+    if (hotel.policies) {
+        return hotel.policies;
+    }
+
+    const has = (feature: Feature) => hotel.features.includes(feature);
+
+    return {
+        children: 'Children of all ages are welcome.',
+        extraBeds: has('family')
+            ? 'Cots and extra beds are available on request.'
+            : 'There is no capacity for extra beds or cots.',
+        groups: 'No special conditions apply for groups.',
+        internet: has('wifi')
+            ? 'WiFi is available in all areas and is free of charge.'
+            : 'No internet access is available.',
+        parking: has('parking')
+            ? 'Free private parking is possible on site (reservation is not needed).'
+            : 'No parking is available.',
+        pets: has('pets')
+            ? 'Pets are allowed on request. Charges may apply.'
+            : 'Pets are not allowed.',
+        parties: 'Parties/events are not allowed.',
+    };
+}
+
+// Every booking is non-refundable. "saver" is kept so earlier bookings still show.
 export const RATES: Rate[] = [
     {
         id: 'flexible',
-        name: 'Flexible',
+        name: 'Room only',
         factor: 1,
-        cancellable: true,
+        cancellable: false,
         breakfast: false,
         noPrepay: false,
     },
@@ -156,7 +196,7 @@ export const RATES: Rate[] = [
         id: 'breakfast',
         name: 'Breakfast included',
         factor: 1.12,
-        cancellable: true,
+        cancellable: false,
         breakfast: true,
         noPrepay: true,
     },
@@ -169,6 +209,9 @@ export const RATES: Rate[] = [
         noPrepay: false,
     },
 ];
+
+// The rates offered when booking a room.
+export const BOOKABLE_RATES = RATES.filter((rate) => rate.id !== 'saver');
 
 const ROOM_TEMPLATES: Omit<Room, 'id'>[] = [
     {
@@ -262,7 +305,8 @@ function hotelFromCatalogue(
         deal: property.deal,
         taxRate: property.tax_rate,
         leftAtPrice: property.left_at_price,
-        features: property.features,
+        // Bookings are all non-refundable, so no property offers free cancellation.
+        features: property.features.filter((feature) => feature !== 'cancel'),
         photos: GALLERY.slice(0, 5 + (index % 4)),
         images: property.images.map((image) => ({
             url: image.url,
@@ -433,12 +477,6 @@ export const FILTERS: FilterOption[] = [
         test: has('breakfast'),
     },
     {
-        id: 'cancel',
-        label: 'Free cancellation',
-        group: 'Popular',
-        test: has('cancel'),
-    },
-    {
         id: 'noPrepay',
         label: 'No prepayment',
         group: 'Popular',
@@ -510,7 +548,6 @@ export const FILTERS: FilterOption[] = [
 export const RESULT_CHIP_IDS = [
     'hotel',
     'breakfast',
-    'cancel',
     'family',
     'pool',
     'score9',

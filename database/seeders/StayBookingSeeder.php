@@ -56,6 +56,15 @@ class StayBookingSeeder extends Seeder
                 'phone' => '+44 7979399678',
                 'check_in_time' => '15:00 - 0:00',
                 'check_out_time' => '8:00 - 10:00',
+                'policies' => [
+                    'children' => 'Children older than 10 years are welcome.',
+                    'extra_beds' => 'There is no capacity for extra beds or cots.',
+                    'groups' => 'No special conditions apply for groups.',
+                    'internet' => 'WiFi is available in all areas and is free of charge.',
+                    'parking' => 'Free public parking is possible at a location nearby (reservation is not needed).',
+                    'pets' => 'Pets are not allowed.',
+                    'parties' => 'Parties/events are not allowed.',
+                ],
                 // A real business, so it isn't listed in search with made-up ratings or photos.
                 'listed' => false,
             ],

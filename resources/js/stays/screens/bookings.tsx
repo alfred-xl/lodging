@@ -349,8 +349,9 @@ function TripMenuBody({ bookingId }: { bookingId: string | null }) {
         return (
             <>
                 <p className="px-4 pt-4 pb-3 st-body2">
-                    This cancels your mock booking and moves it to Cancelled. No
-                    real booking or payment is affected.
+                    This booking is non-refundable, so cancelling would cost the
+                    full price. In this prototype it only moves the mock booking
+                    to Cancelled. No real booking or payment is affected.
                 </p>
                 <SheetFooter className="flex flex-col gap-2">
                     <Button

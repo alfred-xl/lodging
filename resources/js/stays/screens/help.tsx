@@ -41,15 +41,15 @@ const STAY_TOPICS: Topic[] = [
         faqs: [
             {
                 question: 'Can I cancel my booking?',
-                answer: 'Yes. Open the booking in Bookings and choose Cancel booking. Whether there is a fee depends on the policy you booked, which is shown on your booking.',
+                answer: 'Yes. Open the booking in Bookings and choose Cancel booking. All bookings are non-refundable, so cancelling costs the full price of the reservation.',
             },
             {
-                question: 'How do I know if my booking is refundable?',
-                answer: 'Your booking shows its cancellation policy. A non-refundable booking costs the full price if you cancel, change it or don’t show up.',
+                question: 'Is my booking refundable?',
+                answer: 'No. Every booking is non-refundable. If you cancel, change it or don’t show up, you pay the full price.',
             },
             {
-                question: 'When will I get my refund?',
-                answer: 'Refunds go back to the card you paid with, usually within 5 to 10 working days of cancelling.',
+                question: 'Can I change my dates instead of cancelling?',
+                answer: 'Message the property from your booking. Changes depend on availability, and the full price still applies if you cancel.',
             },
         ],
     },

@@ -64,8 +64,6 @@ const INFO: Record<string, { title: string; body?: string }> = {
     notifications: { title: 'Notifications' },
     discounts: { title: '10% discounts on stays' },
     'offline-trips': { title: 'Offline trips' },
-    policies: { title: 'Property policies' },
-    message: { title: 'Message property' },
     'room-details': { title: 'Room details' },
     'payment-details': {
         title: 'Payment details',
@@ -524,7 +522,10 @@ export function StayScreen({ bookingId }: { bookingId?: string }) {
                     icon={BedDouble}
                     title={<h3 className="st-strong2">Property policies</h3>}
                 >
-                    <Link to="/trip-info/policies" className={textLinkClass}>
+                    <Link
+                        to={`/policies/${booking.id}`}
+                        className={textLinkClass}
+                    >
                         View all policies
                     </Link>
                 </Block>
@@ -541,7 +542,10 @@ export function StayScreen({ bookingId }: { bookingId?: string }) {
                         icon={MessagesSquare}
                         title={<h3 className="st-strong2">Message property</h3>}
                     >
-                        <Link to="/trip-info/message" className={textLinkClass}>
+                        <Link
+                            to={`/message-property/${booking.id}`}
+                            className={textLinkClass}
+                        >
                             Send a message
                         </Link>
                     </Block>
@@ -786,7 +790,7 @@ export function StayScreen({ bookingId }: { bookingId?: string }) {
                 <Divider />
 
                 <Link
-                    to="/trip-info/message"
+                    to={`/message-property/${booking.id}`}
                     className="flex min-h-12 items-center justify-center rounded-st-sm bg-st-action px-4 py-2 text-center st-emphasized1 text-st-on-dark st-transition hover:bg-st-action-hover"
                 >
                     Contact property

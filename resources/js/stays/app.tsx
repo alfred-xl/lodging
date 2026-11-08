@@ -40,6 +40,7 @@ import {
     CallCustomerServiceScreen,
     ContactCustomerServiceScreen,
     MessageCustomerServiceScreen,
+    MessagePropertyScreen,
     ResendConfirmationSheet,
 } from './screens/help-contact';
 import { CreateListSheet, SavedListsScreen } from './screens/saved-lists';
@@ -64,6 +65,7 @@ import { DestinationSheet } from './screens/destination';
 import { GuestsSheet } from './screens/guests';
 import { HomeScreen } from './screens/home';
 import { MapSheet } from './screens/map';
+import { PropertyPoliciesScreen } from './screens/policies';
 import { PropertyScreen } from './screens/property';
 import { ResultsScreen } from './screens/results';
 import { ReviewScreen } from './screens/review';
@@ -82,6 +84,7 @@ const SCREENS_WITH_BAR = [
     'stay',
     'wallet',
     'saved-lists',
+    'policies',
     'device-preferences',
     'currency',
     'language',
@@ -179,6 +182,10 @@ function CurrentScreen({ tab, entry }: { tab: TabId; entry: string }) {
             return <RateScreen bookingId={second} />;
         case 'trip-info':
             return <TripInfoScreen slug={second} />;
+        case 'policies':
+            return <PropertyPoliciesScreen bookingId={second} />;
+        case 'message-property':
+            return <MessagePropertyScreen bookingId={second} />;
         case 'info':
             return <InfoScreen slug={second} />;
         case 'personal-details':
